@@ -1,0 +1,550 @@
+import java.util.Scanner;
+
+public class ViolationSystem {
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+                        
+        String[] names = new String[100];
+        String[] ids = new String[100];
+        String[] departments = new String[100];
+        String[] sections = new String[100];
+        String[] years = new String[100];
+        String[] violationTypes = new String[100];
+        String[] violationDetails = new String[100];
+        String[] dates = new String[100];
+        String[] locations = new String[100];
+        String[] reportedBy = new String[100];
+        String[] actionBy = new String[100];
+        boolean[] solved = new boolean[100];
+        boolean[] archived = new boolean[100];
+
+        int count = 0;
+
+        while (true) {
+            System.out.println("\n==============================");
+            System.out.println("   VIOLATION MONITOR SYSTEM");
+            System.out.println("==============================");
+            System.out.println("[1] Admin");
+            System.out.println("[2] Student/Parent View");
+            System.out.println("[3] Exit");
+            System.out.print("Choice[1][2][3]: ");
+            int menu = Integer.parseInt(sc.nextLine());
+
+            if (menu == 1) {
+              
+                System.out.print("\nUsername: ");
+                String user = sc.nextLine();
+                System.out.print("Password: ");
+                String pass = sc.nextLine();
+
+                if (!user.equals("admin") || !pass.equals("1234")) {
+                    System.out.println(" Invalid login.");
+                    continue;
+                }
+
+                while (true) {
+                    System.out.println("\n=========== ADMIN MENU ===========");
+                    System.out.println("[1] Show All Violations");
+                    System.out.println("[2] Add New Violation");
+                    System.out.println("[3] Edit Violation");
+                    System.out.println("[4] Archive / Restore Violations");
+                    System.out.println("[5] Mark as Solved");
+                    System.out.println("[6] Logout");
+                    System.out.print("Choice: ");
+                    int choice = Integer.parseInt(sc.nextLine());
+
+               
+                    if (choice == 1) {
+                        boolean hasActive = false;
+                        for (int i = 0; i < count; i++) {
+                            if (!archived[i]) {
+                                hasActive = true;
+                                System.out.println("\n----------------------------------");
+                                System.out.println("Record #" + (i + 1));
+                                System.out.println("----------------------------------");
+                                System.out.println("Name        : " + names[i]);
+                                System.out.println("ID          : " + ids[i]);
+                                System.out.println("Department  : " + departments[i]);
+                                System.out.println("Section     : " + sections[i]);
+                                System.out.println("Year        : " + years[i]);
+                                System.out.println("Violation   : " + violationTypes[i]);
+                                System.out.println("Details     : " + violationDetails[i]);
+                                System.out.println("Date        : " + dates[i]);
+                                System.out.println("Location    : " + locations[i]);
+                                System.out.println("Reported By : " + reportedBy[i]);
+                                System.out.println("Action By   : " + actionBy[i]);
+                                System.out.println("Status      : " + (solved[i] ? "Solved" : "Pending"));
+                            }
+                        }
+                        if (!hasActive) System.out.println("No active records.");
+                    }
+
+                  
+                    else if (choice == 2) {
+                        System.out.println("\n======= ADD NEW VIOLATION =======");
+
+                        // NAME
+                        while (true) {
+                            System.out.print("Student Name: ");
+                            String input = sc.nextLine().trim();
+                            if (input.isEmpty()) System.out.println(" Name cannot be empty.");
+                            else { names[count] = input.toUpperCase(); break; }
+                        }
+
+                        // ID
+                        while (true) {
+                            System.out.print("Student ID (##-####-######): ");
+                            String inputID = sc.nextLine();
+                            if (!inputID.matches("\\d{2}-\\d{4}-\\d{6}")) {
+                                System.out.println(" Invalid format.");
+                                continue;
+                            }
+                            boolean duplicate = false;
+                            for (int i = 0; i < count; i++) {
+                                if (ids[i].equals(inputID)) { duplicate = true; break; }
+                            }
+                            if (duplicate) System.out.println(" ID already exists.");
+                            else { ids[count] = inputID; break; }
+                        }
+
+                        // Department
+                        while (true) {
+                            System.out.println("\nSelect Department:");
+                            System.out.println("1. IT  2. BSBA  3. HM  4. CRIM  5. EDUC  6. Others");
+                            System.out.print("Choice: ");
+                            String dep = sc.nextLine();
+
+                            if (dep.equals("1")) { departments[count] = "IT"; break; }
+                            else if (dep.equals("2")) { departments[count] = "BSBA"; break; }
+                            else if (dep.equals("3")) { departments[count] = "HM"; break; }
+                            else if (dep.equals("4")) { departments[count] = "CRIM"; break; }
+                            else if (dep.equals("5")) { departments[count] = "EDUC"; break; }
+                            else if (dep.equals("6")) {
+                                System.out.print("Enter Department: ");
+                                departments[count] = sc.nextLine().toUpperCase();
+                                break;
+                            }
+                            else System.out.println(" Invalid.");
+                        }
+
+                  
+                        while (true) {
+                            System.out.print("Section (Format: FA1-IT1-01): ");
+                            String sec = sc.nextLine().toUpperCase().trim();
+
+
+                            if (sec.matches("F[A-C]\\d-[A-Z]+\\d-\\d{2}")) {
+                                sections[count] = sec;
+                                break;
+                            } else {
+                                System.out.println(" Invalid format.");
+                                System.out.println("✔ Example: FA1-IT1-01");
+                            }
+                        }
+
+                        while (true) {
+                            System.out.print("Year Level (e.g., 1ST YEAR): ");
+                            String yearInput = sc.nextLine().toUpperCase().trim();
+
+                            if (yearInput.matches("[1-4](ST|ND|RD|TH) YEAR")) {
+                                years[count] = yearInput;
+                                break;
+                            } else {
+                                System.out.println(" Invalid format. Example: 1ST YEAR, 2ND YEAR");
+                            }
+                        }
+
+                        // Violation Type
+                        System.out.println("\nViolation Type:");
+                        System.out.println("1. Minor  2. Major");
+                        System.out.print("Choice: ");
+                        int typeChoice = Integer.parseInt(sc.nextLine());
+                        String violationDetail = "";
+
+                        if (typeChoice == 1) {
+                            violationTypes[count] = "MINOR";
+                            System.out.println("\nSelect Minor Violation:");
+                            System.out.println("1. Late to class");
+                            System.out.println("2. Not wearing proper uniform");
+                            System.out.println("3. Using cellphone during class");
+                            System.out.println("4. Others (please type it yourself)");
+                            System.out.print("Choice: ");
+                            int minor = Integer.parseInt(sc.nextLine());
+                            if (minor == 1) violationDetail = "Late to class";
+                            else if (minor == 2) violationDetail = "Not wearing proper uniform";
+                            else if (minor == 3) violationDetail = "Using cellphone during class";
+                            else { System.out.print("Type the violation: "); violationDetail = sc.nextLine().toUpperCase(); }
+                        } else {
+                            violationTypes[count] = "MAJOR";
+                            System.out.println("\nSelect Major Violation:");
+                            System.out.println("1. Cutting classes (skipping)");
+                            System.out.println("2. Cheating in exams");
+                            System.out.println("3. Disrespecting teachers or staff");
+                            System.out.println("4. Bullying classmates");
+                            System.out.println("5. Others (please type it yourself)");
+                            System.out.print("Choice: ");
+                            int major = Integer.parseInt(sc.nextLine());
+                            if (major == 1) violationDetail = "Cutting classes (skipping)";
+                            else if (major == 2) violationDetail = "Cheating in exams";
+                            else if (major == 3) violationDetail = "Disrespecting teachers or staff";
+                            else if (major == 4) violationDetail = "Bullying classmates";
+                            else { System.out.print("Type the violation: "); violationDetail = sc.nextLine().toUpperCase(); }
+                        }
+                        violationDetails[count] = violationDetail.toUpperCase();
+
+                        // Date, Location, Reported, Action
+                        while (true) {
+                            System.out.print("Date (MM-DD-YYYY): ");
+                            String d = sc.nextLine();
+                            if (!d.matches("\\d{2}-\\d{2}-\\d{4}")) System.out.println("❌ Invalid format.");
+                            else { dates[count] = d; break; }
+                        }
+
+                        System.out.print("Location: ");
+                        locations[count] = sc.nextLine().toUpperCase();
+                        System.out.print("Reported By: ");
+                        reportedBy[count] = sc.nextLine().toUpperCase();
+
+                        System.out.println("\nRecommended Action:");
+                        System.out.println("1. Dean  2. Disciplinary Office  3. Guidance Office");
+                        System.out.print("Choice: ");
+                        int act = Integer.parseInt(sc.nextLine());
+                        if (act == 1) actionBy[count] = "Dean";
+                        else if (act == 2) actionBy[count] = "Disciplinary Office";
+                        else actionBy[count] = "Guidance Office";
+
+                        solved[count] = false;
+                        archived[count] = false;
+                        count++;
+                        System.out.println(" Violation successfully added!");
+                    }
+
+                    
+                    else if (choice == 3) {
+                        if (count == 0) { System.out.println("No records."); continue; }
+
+                        for (int i = 0; i < count; i++) {
+                            if (!archived[i]) System.out.println((i + 1) + ". " + names[i]);
+                        }
+                        
+                        System.out.print("======================");
+                        System.out.print("Select record: ");
+                        int e = Integer.parseInt(sc.nextLine()) - 1;
+
+                        if (e >= 0 && e < count && !archived[e]) {
+                            while (true) {
+                                System.out.println("\n======= EDIT RECORD =======");
+                                System.out.println("1. Name        : " + names[e]);
+                                System.out.println("2. ID          : " + ids[e]);
+                                System.out.println("3. Department  : " + departments[e]);
+                                System.out.println("4. Section     : " + sections[e]);
+                                System.out.println("5. Year        : " + years[e]);
+                                System.out.println("6. Violation   : " + violationTypes[e]);
+                                System.out.println("7. Details     : " + violationDetails[e]);
+                                System.out.println("8. Date        : " + dates[e]);
+                                System.out.println("9. Location    : " + locations[e]);
+                                System.out.println("10. Reported By: " + reportedBy[e]);
+                                System.out.println("11. Action By  : " + actionBy[e]);
+                                System.out.println("12. Exit Edit");
+                                System.out.print("Choose field to edit: ");
+                                int edit = Integer.parseInt(sc.nextLine());
+
+                            
+                                if (edit == 1) { System.out.print("New Name: "); names[e] = sc.nextLine().toUpperCase(); System.out.println(" Updated."); }
+                                else if (edit == 2) {
+                                    while (true) {
+                                        System.out.print("New ID (##-####-######): ");
+                                        String newID = sc.nextLine();
+                                        if (!newID.matches("\\d{2}-\\d{4}-\\d{6}")) { System.out.println(" Invalid."); continue; }
+                                        boolean duplicate = false;
+                                        for (int i = 0; i < count; i++) if (ids[i].equals(newID) && i != e) duplicate = true;
+                                        if (duplicate) System.out.println(" ID exists."); else { ids[e] = newID; System.out.println(" Updated."); break; }
+                                    }
+                                }
+                                else if (edit == 3) {
+                                    System.out.println("1 IT  2 BSBA  3 HM  4 CRIM  5 EDUC");
+                                    System.out.print("New Department: ");
+                                    String dep = sc.nextLine();
+                                    if (dep.equals("1")) departments[e] = "IT";
+                                    else if (dep.equals("2")) departments[e] = "BSBA";
+                                    else if (dep.equals("3")) departments[e] = "HM";
+                                    else if (dep.equals("4")) departments[e] = "CRIM";
+                                    else if (dep.equals("5")) departments[e] = "EDUC";
+                                    else System.out.println(" Invalid.");
+                                }
+                                else if (edit == 4) {
+                                    while (true) {
+                                        System.out.print("New Section (FB-IT1-01): ");
+                                        String sec = sc.nextLine().toUpperCase();
+                                        if (!sec.matches("[A-Z]{2}-[A-Z]{2}\\d-\\d{2}")) System.out.println(" Invalid.");
+                                        else { sections[e] = sec; System.out.println(" Updated."); break; }
+                                    }
+                                }
+                                else if (edit == 5) {
+                                    while (true) {
+                                        System.out.print("New Year Level (e.g., 1ST YEAR): ");
+                                        String yearInput = sc.nextLine().toUpperCase().trim();
+
+                                        if (yearInput.matches("[1-4](ST|ND|RD|TH) YEAR")) {
+                                            years[e] = yearInput;
+                                            System.out.println(" Updated.");
+                                            break;
+                                        } else {
+                                            System.out.println(" Invalid format. Example: 1ST YEAR, 2ND YEAR");
+                                        }
+                                    }
+                                }
+                                
+                                else if (edit == 6) {
+                                    System.out.println("\nSelect Violation Type:");
+                                    System.out.println("1. Minor  2. Major");
+                                    System.out.print("Choice: ");
+                                    int t = Integer.parseInt(sc.nextLine());
+                                    String newDetail = "";
+
+                                    if (t == 1) {
+                                        violationTypes[e] = "MINOR";
+                                        System.out.println("\nSelect Minor Violation:");
+                                        System.out.println("1. Late to class");
+                                        System.out.println("2. Not wearing proper uniform");
+                                        System.out.println("3. Using cellphone during class");
+                                        System.out.println("4. Others (please type it yourself)");
+                                        System.out.print("Choice: ");
+                                        int minor = Integer.parseInt(sc.nextLine());
+                                        if (minor == 1) newDetail = "Late to class";
+                                        else if (minor == 2) newDetail = "Not wearing proper uniform";
+                                        else if (minor == 3) newDetail = "Using cellphone during class";
+                                        else { System.out.print("Type the violation: "); newDetail = sc.nextLine().toUpperCase(); }
+                                    } else {
+                                        violationTypes[e] = "MAJOR";
+                                        System.out.println("\nSelect Major Violation:");
+                                        System.out.println("1. Cutting classes (skipping)");
+                                        System.out.println("2. Cheating in exams");
+                                        System.out.println("3. Disrespecting teachers or staff");
+                                        System.out.println("4. Bullying classmates");
+                                        System.out.println("5. Others (please type it yourself)");
+                                        System.out.print("Choice: ");
+                                        int major = Integer.parseInt(sc.nextLine());
+                                        if (major == 1) newDetail = "Cutting classes (skipping)";
+                                        else if (major == 2) newDetail = "Cheating in exams";
+                                        else if (major == 3) newDetail = "Disrespecting teachers or staff";
+                                        else if (major == 4) newDetail = "Bullying classmates";
+                                        else { System.out.print("Type the violation: "); newDetail = sc.nextLine().toUpperCase(); }
+                                    }
+                                    violationDetails[e] = newDetail.toUpperCase();
+                                    System.out.println(" Updated.");
+                                }
+
+                                else if (edit == 7) { System.out.print("New Details: "); violationDetails[e] = sc.nextLine().toUpperCase(); System.out.println(" Updated."); }
+                                else if (edit == 8) {
+                                    while (true) { System.out.print("New Date (MM-DD-YYYY): "); String d = sc.nextLine(); if (!d.matches("\\d{2}-\\d{2}-\\d{4}")) System.out.println(" Invalid"); else { dates[e] = d; System.out.println(" Updated"); break; } }
+                                }
+                                else if (edit == 9) { System.out.print("New Location: "); locations[e] = sc.nextLine().toUpperCase(); System.out.println(" Updated."); }
+                                else if (edit == 10) { System.out.print("New Reported By: "); reportedBy[e] = sc.nextLine().toUpperCase(); System.out.println(" Updated."); }
+                                else if (edit == 11) {
+                                    System.out.println("1 Dean  2 Disciplinary Office  3 Guidance Office");
+                                    System.out.print("New Action By: ");
+                                    int a = Integer.parseInt(sc.nextLine());
+                                    if (a == 1) actionBy[e] = "Dean";
+                                    else if (a == 2) actionBy[e] = "Disciplinary Office";
+                                    else actionBy[e] = "Guidance Office";
+                                    System.out.println(" Updated.");
+                                }
+                                else if (edit == 12) break;
+                                else System.out.println(" Invalid choice.");
+                            }
+                        } else System.out.println(" Invalid record.");
+                    }
+
+                    
+                    else if (choice == 4) {
+                        while (true) {
+                            System.out.println("\n----- ARCHIVE DASHBOARD -----");
+                            System.out.println("[1] Archive a Violation");
+                            System.out.println("[2] View Archived Violations");
+                            System.out.println("[3] Restore Archived Violations");
+                            System.out.println("[4] Back to Admin Menu");
+                            System.out.print("Choose: ");
+                            int archChoice = Integer.parseInt(sc.nextLine());
+
+                            if (archChoice == 1) {
+                                for (int i = 0; i < count; i++) if (!archived[i]) System.out.println((i + 1) + ". " + names[i]);
+                                System.out.print("Select record to archive: ");
+                                int a = Integer.parseInt(sc.nextLine()) - 1;
+                                if (a >= 0 && a < count && !archived[a]) { archived[a] = true; System.out.println(" Archived."); } 
+                                else System.out.println(" Invalid selection.");
+                            }
+                            else if (archChoice == 2) {
+                                boolean hasArchived = false;
+                                for (int i = 0; i < count; i++) {
+                                    if (archived[i]) {
+                                        hasArchived = true;
+                                        System.out.println("\n----------------------------------");
+                                        System.out.println("Record #" + (i + 1));
+                                        System.out.println("----------------------------------");
+                                        System.out.println("Name        : " + names[i]);
+                                        System.out.println("ID          : " + ids[i]);
+                                        System.out.println("Department  : " + departments[i]);
+                                        System.out.println("Section     : " + sections[i]);
+                                        System.out.println("Year        : " + years[i]);
+                                        System.out.println("Violation   : " + violationTypes[i]);
+                                        System.out.println("Details     : " + violationDetails[i]);
+                                        System.out.println("Date        : " + dates[i]);
+                                        System.out.println("Location    : " + locations[i]);
+                                        System.out.println("Reported By : " + reportedBy[i]);
+                                        System.out.println("Action By   : " + actionBy[i]);
+                                        System.out.println("Status      : " + (solved[i] ? "Solved" : "Pending"));
+                                    }
+                                }
+                                if (!hasArchived) System.out.println("No archived records.");
+                            }
+                            else if (archChoice == 3) {
+                                boolean hasArchived = false;
+    
+                                for (int i = 0; i < count; i++) {
+                                    if (archived[i]) {
+                                        hasArchived = true;
+                                        break;
+                                    }
+                                }
+
+                                if (!hasArchived) {
+                                    System.out.println("No archived records to restore.");
+                                } else {
+        
+                                    System.out.println("Archived Records:");
+                                    for (int i = 0; i < count; i++) {
+                                        if (archived[i]) System.out.println((i + 1) + ". " + names[i]);
+                                    }
+
+        
+                                    System.out.print("Select record to restore: ");
+                                    String input = sc.nextLine();
+                                    if (input.isEmpty()) {
+                                        System.out.println("No selection made. Returning to menu.");
+                                    } else {
+                                        try {
+                                            int r = Integer.parseInt(input) - 1;
+                                            if (r >= 0 && r < count && archived[r]) {
+                                                archived[r] = false;
+                                                System.out.println(" Restored.");
+                                            } else {
+                                                System.out.println("Invalid selection.");
+                                            }
+                                        } catch (NumberFormatException e) {
+                                            System.out.println("Invalid input. Please enter a number.");
+                                        }
+                                    }
+                                }
+                            }
+                            else if (archChoice == 4) break;
+                            else System.out.println(" Invalid choice.");
+                        }
+                    }
+
+                   
+                    else if (choice == 5) {
+
+                        boolean hasRecord = false;
+
+
+                        for (int i = 0; i < count; i++) {
+                            if (!archived[i]) {
+                            hasRecord = true;
+                            break;
+                        }
+                    }
+
+                    if (!hasRecord) {
+                        System.out.println(" No record found.");
+                        continue;
+    }
+
+
+                    for (int i = 0; i < count; i++) {
+                        if (!archived[i]) {
+                            System.out.println((i + 1) + ". " + names[i] + " - " + (solved[i] ? "Solved" : "Pending"));
+                        }
+                    }
+
+   
+                    while (true) {
+                        System.out.print("Select record to mark as solved: ");
+                        try {
+                            int s = Integer.parseInt(sc.nextLine()) - 1;
+
+                                if (s >= 0 && s < count && !archived[s]) {
+                                    solved[s] = true;
+                                    System.out.println(" Marked as solved.");
+                                    break;
+                                } else {
+                                    System.out.println(" Invalid selection.");
+                                }
+
+                            } catch (NumberFormatException e) {
+                                System.out.println(" Invalid input. Enter a number.");
+                            }
+                        }
+                    }
+
+                    else if (choice == 6) break;
+                    else System.out.println(" Invalid choice.");
+                }
+            }
+
+   
+            else if (menu == 2) {
+                System.out.println("\n======= STUDENT LOGIN =======");
+
+   
+                System.out.print("Student Name: ");
+                String studentName = sc.nextLine().toUpperCase();
+
+                System.out.print("Student ID (##-####-######): ");
+                String studentID = sc.nextLine();
+
+  
+                System.out.println("\n======= STUDENT RECORDS =======");
+
+                boolean hasRecord = false;
+
+                for (int i = 0; i < count; i++) {
+                    if (!archived[i] && names[i].equals(studentName) && ids[i].equals(studentID)) {
+                        hasRecord = true;
+
+                        System.out.println("\n----------------------------------");
+                        System.out.println("Record #" + (i + 1));
+                        System.out.println("----------------------------------");
+                        System.out.println("Name        : " + names[i]);
+                        System.out.println("ID          : " + ids[i]);
+                        System.out.println("Department  : " + departments[i]);
+                        System.out.println("Section     : " + sections[i]);
+                        System.out.println("Year Level  : " + years[i]);
+                        System.out.println("Violation   : " + violationTypes[i]);
+                        System.out.println("Details     : " + violationDetails[i]);
+                        System.out.println("Date        : " + dates[i]);
+                        System.out.println("Location    : " + locations[i]);
+                        System.out.println("Reported By : " + reportedBy[i]);
+                        System.out.println("Action By   : " + actionBy[i]);
+                        System.out.println("Status      : " + (solved[i] ? "Solved" : "Pending"));
+                    }
+                }
+
+                if (!hasRecord) {
+                    System.out.println("\nNo record found.");
+                }
+
+                System.out.println("\nReturning to main menu...");
+            }
+            else if (menu == 3) {
+                System.out.println("Exiting... "); 
+                break;
+            } 
+            else System.out.println(" Invalid choice.");
+        }
+
+        sc.close();
+    }
+}
